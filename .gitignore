@@ -1,5 +1,7 @@
 # See http://help.github.com/ignore-files/ for more about ignoring json-book-files.
 
+/files
+
 /dict
 /output
 /log.txt

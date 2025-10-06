@@ -7,7 +7,8 @@
   "type": "module",
   "main": "",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --import tsx ./src/vtt-to-text/vtt-to-text.spec.ts",
+    "vtt-to-test": "npx tsx src/vtt-to-text/vtt-to-text-main.ts"
   },
   "devDependencies": {
     "@types/node": "^24.1.0",

@@ -1,0 +1,475 @@
+when it comes to the question how to test in angular that I'm going to answer in this video then we have to say with angular we are a little bit in a special situation because the angular CLI whenever we generate a new file automatically also includes a testing 
+
+[00:00:16] 
+file which means that angular kind of tries to recommend to write a testing Suite per file that we have service component Etc modern testing where which we know from the industry and which also has 
+
+[00:00:32] 
+already been confirmed by the inler team itself is not about this anymore with modern testing we should try to have one test that covers maybe multiple files that's the Target now in this video I will go through all the different 
+
+[00:00:48] 
+testing types I will explain their pros and cons and then I have also prepared an example to Showcase a typical modern test so to say this video is not about the testing tools this is then part of a 
+
+[00:01:04] 
+separate video here it's really about only the testing style itself and by saying that welcome to this video my name is R hanum I'm a trainer and consultant at angular Architects so we provide workshops in the area of angular obviously and I 
+
+[00:01:21] 
+would say let's start all right so before we start we have to make sure that we speak the same language so if I use a certain t testing term that you have the same understanding as I do the issue in testing is that the testing terms they are not really 
+
+[00:01:39] 
+specified there is not really a dictionary which I can look up so I have to kind of provide you my terms that I'm going to use along with their definitions I usually follow the terms which we know from the testing pyramid 
+
+[00:01:55] 
+so the testing pyramid is a very old model an old testing model which says uh we are going to focus on those kind of tests where we know that they are on run fastest which we which which we are 
+
+[00:02:12] 
+going to challenge but let's quickly go through the testing definition so we have the unit tests the integration component tests which in a way are very similar and then we have the end to end tests so when I speak of a unit test especially if we then also look at angular then I would say I have a 
+
+[00:02:30] 
+component I have a service doesn't matter for me the thing that I want to test is the class is the typescript class I don't care about the template if there is one so I'm only calling methods of my class and if I want to assert 
+
+[00:02:47] 
+something I'm always asserting against the properties of that class when it comes to the dependencies I go I'm going to mock all of them so I'm going to replace them with test t however you want to call them but the important thing is that I'm not going to 
+
+[00:03:04] 
+use the original dependencies that's a unit test if I say I write a component test then it's kind of like a unit test when it comes to the dependencies I still try to 
+
+[00:03:20] 
+replace them with mocks or whatever spice fakes but when it comes to the communication with my component in this case then I say I'm not going to call methods I'm not going to assert against properties but I'm interacting with my 
+
+[00:03:37] 
+component wi the Dom so I'm clicking on buttons and then I'm asserting against against things which are rendered in the template this is my Surface this is my testing API so to say and then we have the other part 
+
+[00:03:53] 
+which is the integration test and now if I say integration test then I mean very similar like a component test in that sense that I'm communicating via the Dom but I'm not trying to replace all the dependencies it's actually the 
+
+[00:04:10] 
+opposite I try to use as many of the dependencies that I have inside of my test there are of course some restrictions I can't kind of say I want to include all the dependencies because as soon as my application starts to send out a request I don't want to kind of 
+
+[00:04:28] 
+use the original one I want to mock that and even if you have also a very large application then it's not just about mocking HTTP requests you will also mock other things for example you have a user service that kind of connects to key clo 
+
+[00:04:45] 
+or something else well in this case you are not starting to mock the HTP requests that go out to keycloak you are mocking the user service itself so that's the way um how an integration test Works in this case and 
+
+[00:05:01] 
+then I have my endtoend test and with an endtoend test it's a different story first of all it's a different technology again this is not part of this video here but my test does not really care if there is an angular instance running if 
+
+[00:05:18] 
+we have react if we have old school server side rendering from from from from a from from from a backend framework or or whatever my test says okay look there is a web application that is what is important to me I'm going to open your application and I'm 
+
+[00:05:35] 
+going to communicate to work with your application as a real user would also do it this is what an an test is doing it doesn't care about the concept of a component at all with n to testing there is always this question is the backend 
+
+[00:05:51] 
+included is it not included it's the in the end both variations are valid end to end tests for me just a general piece of advice if you can include the backend then please do it your test gets much much more value out of it uh compared if you're 
+
+[00:06:08] 
+just testing to front end and nothing else good so we will now start with a unit test an example of a unit test then I will do a integration test another version and then we will hopefully see a 
+
+[00:06:25] 
+difference and then comes another part where I'm going to discuss the advantages and disadvantages of the different approaches so I have here my application where I want to test a certain feature I click here on holidays and there is a certain quiz feature so as we 
+
+[00:06:41] 
+see it's a normal quiz about no way in the we have here obviously questions so if I click on a question it tells me if it's the correct one or not then we also have your a countdown and well that's it for the 
+
+[00:06:58] 
+quiz if we go to the source code go here uh then we see that our quiz consists actually of quite a lot of things so we have first of all we have here our quiz component this is one file and the quiz component is a classic 
+
+[00:07:15] 
+container component so it delegates the task of rendering to our um to our UI components in this case that's the quest status and that's the quest question and when it comes to the logic 
+
+[00:07:33] 
+it also doesn't do that much because it's using here a quiz store for it so it's again delegating the logic here to us to a particular service so it's kind of managing things kind of catching the data and then providing it to the UI components the UI components so we have 
+
+[00:07:50] 
+the qu quiz question component is a classical UI component a little bit of template but not that much of typescript as we see here and uh the same is also true when it comes to the quest Quest status so also here it is just using inputs and focuses 
+
+[00:08:09] 
+mainly on the on the template the quiz store itself is done with the signal store in Signal store yeah so far so good so this is where all the logic resides and the quiz store is also using something else which is a 
+
+[00:08:26] 
+quiz service and this is what you see here so the quiz service is responsible for connecting to the back end fetching the data but also to map the API type to the correct type that my application needs can also say it Maps it to the few 
+
+[00:08:43] 
+model that's what we have here this two quiz function for so if I click on it um then it says yeah so a function a typical mapping function and we also have here of course the model where we have all the interfaces located so a bunch of different 
+
+[00:09:00] 
+files now if I would now say I want to write a unit test I want to test my application while this unit testing style then again this means I am only focusing on one file and I'm testing only the typescript part and if would 
+
+[00:09:17] 
+now go to quiz component and I would say okay I'm going to start with the quiz component first then I would open here the spec and I would then say okay what do I actually have to do here because here on the left side we have now our 
+
+[00:09:33] 
+quiz component what are the dependencies that I need to mock well first of all what I want to mock is that I don't want to use all the visual dependencies so I want to disable the complete template which means whatever happens here that's not 
+
+[00:09:51] 
+my concern so I will not call the quiz status I will not call the quiz question they are all mocked maybe not just even mocked so the only thing which I really require is a quiz store title signal that's one thing the other thing is that I obviously want 
+
+[00:10:08] 
+to call the quiz store set ID and also quiz store answer so these are two methods that need to be available in the end it comes down that I only need to mock one that I just need to mock one thing and that's the quiz store and I need to mock the three different 
+
+[00:10:24] 
+properties SL methods so I'm going to do that I'm going to say okay you you know what we have here our quiz store let me activate co-pilot cuz it's not that hard to do and I'm going to say okay um there is 
+
+[00:10:40] 
+this title it it has a signal which says yo I'm a quiz and then I have my set ID where I say it's not a just function because here in this case I'm using chest Min 
+
+[00:10:56] 
+but if you would use chest then of course you would say chest Min ch in my case I just say create spy say here set ID and then I have also answer where I also say Jasmine create spy answer now this is now my 
+
+[00:11:12] 
+replacement for my quiz store and I need to inject that one now into my test bed when I set up my my quiz component in that case I have to use the test pad in this case because I'm using here the inject function 
+
+[00:11:29] 
+so although I said before I don't want to use that many things of a fulara I'm trying to mock as much as possible a test bed is something we cannot avoid if we using the inject function and by the way that is also recommended by the angular team there is a GitHub issue 
+
+[00:11:46] 
+where you can that you can then read if you want where there is an explanation why the test pad is so important why you should use it so I say test pad configure testing module the problem I will not go I will not come that far 
+
+[00:12:03] 
+with the testing module in this case because I need to override the providers from the component so I could here override globally provided services but not component provided once that's why I need to use something else I need to go 
+
+[00:12:19] 
+with test ped override component I'm going to overwrite my quiz component obviously and then I need to say what do I want to overwrite now I want to set certain things first of all so I say okay I want to set 
+
+[00:12:37] 
+the providers as we see here and I want to provide in this case my quiz store and I want to say here please use the value that I have just provided first thing second thing are 
+
+[00:12:55] 
+the inputs that we have here so I don't want to use these inputs I want to replace them as a matter of fact I actually don't want to use any of them I don't even want to provide test doubles that's why say here it's an empty input and because then Engler would start to 
+
+[00:13:11] 
+compile if it would create the component we also have to disable here the template check as I said I'm not interested in the template so I just say here we have our schemas and I say um no 
+
+[00:13:27] 
+error schema this is is the one that I want to use now I have overwritten my component and now I can create it so I can say here um create component quiz component which will now generate 
+
+[00:13:44] 
+me a so-called component fixture which also contains the instance of the component so I say your fixture and if I want to access now my typescript instance then I say component 
+
+[00:14:00] 
+equals fixture component instance like this and now I can start with my test so what do I do well I say I usually I click here on an answer so if my user 
+
+[00:14:16] 
+says here click on the answer then the handle answer is called and I just want to verify that the squiz store answer gets the right question ID and the choice ID and again I don't click on the button there is no template for me inside of this test so I'm saying here 
+
+[00:14:35] 
+component handle answer it should be one and two and then at the end I'm going to my quiz store which I have already mocked and I say you know what you should have been called the answer 
+
+[00:14:51] 
+method should have been called uh with these parameters one and two that is important to me so now I save it going back to my test check if it's still working yeah reload the 
+
+[00:15:09] 
+side looks good let's do the opposite let's say here we have number one yeah test is going to fail wonderful so the test is working as it should in the same manner I would now 
+
+[00:15:26] 
+continue because I could not say okay I have tested as a matter of fact all the code which is there everything has been executed and I would now focus on the next file which is not the quiz store but which is the quiz service so if I see here what's the quiz 
+
+[00:15:44] 
+service what is it doing so we have here our qu quiz service well not that much you open it here it just has a fine by ID and well I need to do the same 
+
+[00:16:00] 
+thing again I'm going here to mock my HTTP client I'm executing find by ID and then in the end I verify that the HTTP client has received the right values in this case so I say here okay I have my HTTP client I 
+
+[00:16:17] 
+say I will call the get method from there I need to use a spy in this case let's call it get and then I am going to instantiate my service so again I say test bed 
+
+[00:16:33] 
+configure configure testing module configure testing module in this case the HTP client is a globally provided service so that's why I need to override it here in the testing module 
+
+[00:16:49] 
+so I say here providers I say provide HTTP client and then I say use value um my own HTTP client and then I'm going to instantiate my service not why a create component 
+
+[00:17:08] 
+but why I inject so I see here I have my quiz service this is the one that I want to have right and what comes next well I need to Define what my HTTP client should actually do so my HTTP 
+
+[00:17:26] 
+client needs to say when I'm called with the get method then I need to uh return a certain value because otherwise my service will have some issues and that return value should be an off and now of 
+
+[00:17:42] 
+course we always have to take a look at the response types that we have there so there is this quiz API so if we would say here okay we have ID title time in seconds and questions uh that one should be enough so I say here it's an object literal 
+
+[00:17:59] 
+where I say I have an ID of one I have title quiz then I have my time in seconds which is 16 60 and well this should be already 
+
+[00:18:15] 
+enough yeah and then as it said here already I'm going to call the finded by ID not in the way as the uh co-pilot is doing it here I'm just saying here's find by ID let me close that one so find by ID 
+
+[00:18:33] 
+number one and then I just verify that the HTTP client was called so I say here expect HTTP client to be called with and I say okay uh you should have 
+
+[00:18:51] 
+been called with number one in this case so again of course so we have to say here holiday quiz the ID is included here in this string next 
+
+[00:19:08] 
+try and now it's finally working yeah so these are these kind of unit tests and uh if you're working in a company or in an environment where code coverage is important then of course we can also now measure it so I can go to 
+
+[00:19:25] 
+my package Json there is already here a script which says test C which covers the code coverage as well I'm going to run it we are getting now a report open in 
+
+[00:19:42] 
+[Music] browser and the report says in your holidays quiz you have a 100% coverage of quiz component quiz service TS so I would say well chop done 
+
+[00:19:58] 
+wonderful the question is do you actually really trust your tests now or would you say yeah code coverage is good but I'm not sure if I'm doing the right job here or if those kind of tests actually make any sense or give me back 
+
+[00:20:15] 
+some kind of real value and this is now where the other testing type and I would say we will will will go to the integration test becomes an important aspect so I have now prepared an integration test I'm not going to write it because it will take a little bit 
+
+[00:20:31] 
+longer and there is also the question of the technology that you're going to use about the Tooling in this case I've been using the testing Library together with Jasmine and as I said there are other tools available as well you can use for example spec data or Cypress component 
+
+[00:20:50] 
+testing is also available so there are different tools but the point here is the important thing is that I'm going now to have one test which covers the quiz component so I'm again I'm clicking on an on an answer and I'm verifying if the right answer 
+
+[00:21:08] 
+actually shows up and I'm doing this by not mocking any of its dependencies the only thing that I'm really going to mock is the HTTP client but everything else is included and I just write one test for the complete feature of of of 
+
+[00:21:26] 
+quiz let's quickly go through the code so we have here our test ped configure testing module I'm not overwriting anything of my quiz component that's why we don't see here any test ped override component since my quiz component depends on the router and it says there 
+
+[00:21:44] 
+is an ID in the router which tells me which kind of quiz I have to load we are also including here the so-called router testing harness which means I don't need to mock um proper binding of components I don't need to 
+
+[00:22:00] 
+mock router link directives or the route or activated route service they are all there but what I have to do instead is that I have to then provide some kind of routing configuration to my to my test 
+
+[00:22:16] 
+pad and I say here well the the quiz component is linked to this path doesn't have to be the same path as it is in the application but it should be one path and the important thing is that we have here here the the the the the the property binding of of of of the router information with the 
+
+[00:22:33] 
+ID as it says here with component input binding location box is also necessary if you do that if if you use the rter testing harness and then of course I'm going to mock my HTTP client in this case I've opted for not creating a 
+
+[00:22:49] 
+manual mock fake I am going with what inula provides me and that's the client testing yo then I'm going to inject here my testing controller my HTP testing controller which allows me to take over 
+
+[00:23:05] 
+control of my HTTP requests and then what we see here is something you will not see in the official documentation this is tooling specific code so as I said I'm using here the testing library and the testing Library provides me plugins which allows me to do 
+
+[00:23:23] 
+communication via the Dom in a very close way as real user would also do it so this is what user event is doing here then I'm starting my actual test by using the router testing harness I'm going to navigate to that URL I'm not 
+
+[00:23:39] 
+going to call to create the component I'm really navigating to it and I'm providing here the id1 I'm also enabling automatic change detection that is important and I know that now my quiz component should send 
+
+[00:23:55] 
+out a request for this quiz and that's what I'm I'm going to match here with my htb controller and I'm returning a predefined full-blown quiz that contains already some answers some questions and some predefined answers and then as you see 
+
+[00:24:12] 
+here I'm doing one final verification before the actual steps of the test starts and this is here find by text so I say on my screen where the component is rendered I want that some angular quiz should be shown 
+
+[00:24:28] 
+up and this is for me the Criterion to know from now on I can start doing the test so what this test is doing then it really and you see a wait user click so this is again this is this API from the testing Library it says I'm going to 
+
+[00:24:46] 
+search here first of all for the question what programming language is the angular written in and then I'm looking for a question I use a get by text where I say it contains the name the text typescript in it and I also click on it this is what we have 
+
+[00:25:03] 
+here and then what should happen well there should be somewhere status information text blocks in in my application we have seen it before and in this case I have here some kind of predefined UI correct status functions finder functions that 
+
+[00:25:21] 
+return me the Dom element and there I say well if I click on the right answer it should say status correct is one and in correct is zero almost like a real user would test it I don't care if I'm using the signal 
+
+[00:25:38] 
+store if I'm using UI component if the signal store is using a quiz service if everything is done in the quiz component I don't care I say I just click on a right answer and I want to see that the status updates correctly this is this approach of those 
+
+[00:25:55] 
+kind of integration tests and if we would now say okay and what about the test coverage there yeah we can check it out and remember there is just one test that I have written I mean one test Suite there is one test for the 
+
+[00:26:12] 
+checks if the question is shown correctly one that shows if I'm answering wrong if the status also updates correctly and then I have here my timeout because I also want to verify that my countdown is also working correctly 
+
+[00:26:30] 
+so that coverage is already done this is the coverage that we have before with our unit tests now I reloaded and you see all of a sudden we have an extremely high coverage I have in the meantime also disabled the unit tests before so what you see here is only coming from 
+
+[00:26:47] 
+that single testing file which I have just shown you and the reason for that is that my feature Quest is not so complicated it doesn't have so much logic it's always straightforward I'm 
+
+[00:27:03] 
+loading data I click on something it says if it's correct you do this if it's not correct you do that there is also the countdown but that's it of course split up into multiple files yes but there is not so much logic as I said and my integration test covers now all of 
+
+[00:27:22] 
+it and now the question is well what should we choose and you might not be surprised that the current as I said before that's not my opinion that's also the it's also been confirmed by angular you will see it in 
+
+[00:27:38] 
+later in this video but we also know it from the industry that there is now this tend that we should favor those kind of integration tests over the unit tests they bring us more value and given we don't have so much logic they are just more efficient so we have here two 
+
+[00:27:55] 
+models that I would say they really represent how modern testing should look like we have here on the left side the Spotify honom which is actually coming from from the back end but it was just important to me to show you that even in the back 
+
+[00:28:11] 
+end where we have actually quite a lot of logic the testing pyramid is not stateof yard anymore so we see here the hycom says it should be more the testing should more focus in the right in the middle on the right side you see Kent dots the testing trophy 
+
+[00:28:28] 
+which is very famous it was originally invented for react I guess so what he's saying if you use typescript static typing that you don't need to write unit test for type checks I think that's clear for us as angular developers but in the end it's also the focus on the 
+
+[00:28:45] 
+integration tests not so much on the unit tests because again the reason is unit tests if you don't have logic and like if it's like with this quiz store where I said what do I want to test I have a service which is just calling an HTP 
+
+[00:29:03] 
+client and I'm only testing this thing what does this give me back not that much for the time I need to invest we are much better off if we focus on those kind of integration tests first where we say we cover the whole story the 
+
+[00:29:20] 
+feature and then we can for example use code coverage tools to find out if there are some empty spots that we might have missed and these are then maybe candidates for unit test so to say in end test is here also small why is that 
+
+[00:29:38] 
+well endtoend test is great yeah so don't get me wrong endtoend test is really something and it's still questionable if it might not become a bigger part in the future but with into end test we have two issues we have first of all the 
+
+[00:29:54] 
+issue that that dat tend to be very slow and the second one is that it's very hard to set up the infrastructure so n2n usually also contains the back end and this is not easy to do to have a testing 
+
+[00:30:11] 
+environment with feature branches that you say okay now you putot up the the backand for this one you putot up another backand for another thing that's not easy and I don't even want to talk about the database because if you also include the database which naturally 
+
+[00:30:27] 
+will also be part of it then you have some issues with your tests because every test is changing something in the database so the the test seat is going to change over time and all the tests they need to be aware what the other tests have been doing before because 
+
+[00:30:44] 
+maybe a quiz which used to be called Norway initially is not about Norway anymore it's now for a different country because some test just renamed this test this Quest let's quickly take a look at the 
+
+[00:31:01] 
+advantages pros and cons of those unit and integration testing Styles as well so here first of all we start with the definition of unit test that I used before where I say unit is actually a class so this means I'm going to mock everything which is not part of this 
+
+[00:31:17] 
+class which means I'm very titled tightly coupled to the implementation that's clear I need to call the methods I need to know exactly what kind of properties are in terms of mocking I also need to know how which methods of the dependencies are called because I 
+
+[00:31:33] 
+need to reimplement them there are some disadvantages with these kind of tests and the major one is we cannot really do a test driven refactoring that's the problem so you can't say I'm going to refactor now my feature I'm going to add 
+
+[00:31:50] 
+now maybe a new UI component I'm going now to split this quiz store into multiple Services you can do it but you also have to change your tests when you do this refactoring so when you are done with the refactoring you have no guarantee anymore that your application 
+
+[00:32:07] 
+is still working as before because your your tests can't tell you this anymore this is a major problem you're coupled so much to the implementation there's usually also a lot of code necessary for the mocking part yes depends on the way how you do 
+
+[00:32:23] 
+it if you have smaller classes then it's maybe it's not that much but if you have a service which contains 10 different Services obviously you have a problem and you never have this interplay testing so you never can be 100% sure that maybe a component which 
+
+[00:32:40] 
+is calling a subcomponent if property binding works if the event dispatching works in the right way this is something yeah which you just don't know and also the maintenance is a big problem because you have you can write unit tests very easily they don't take 
+
+[00:32:58] 
+so much time compared to an integration test but you have to maintain them so it's not like only the writing it's also whenever you do some changes to your code base and as I said before unit tests require quite a lot of changes when you do something in the implementation you also have to maintain 
+
+[00:33:15] 
+them that's not easy I mean easy it's actually a little bit frustrating to be honest advantages with those kind of unit tests you can do the kind of you can do this kind of edge case tests you can very easily find bucks because you can kind 
+
+[00:33:32] 
+of focus on a certain area that's really a nice thing and if you for example have a certain service and you expect that there is a bug in it with a unit test you can only focus only test the service also Define the context the way how the dependencies should behave that's really 
+
+[00:33:51] 
+nice create code quality yes so if you use this then you will see you will end up if having very smaller classes and that stuff that's true and of course unit tests they are very fast saying fast we also have to 
+
+[00:34:07] 
+say that integration tests also tend to become fast in the past we had an issue in angular um because of the compilation also there was a memory leak but this has been all fixed by now so that's kind of argument unit tests are faster is 
+
+[00:34:24] 
+still true but there is not so much distance anymore than it used to be the integration test and again this is what I Define as an integration test there are some people out there which call um actually the integration test unit test and they don't really have this concept of a unit test where they 
+
+[00:34:41] 
+are focusing only on one class for example the angular team because they say well this is not necessary I'm testing a behavior I'm mocking those things that I have to mock which are not really part of of my feature in this 
+
+[00:34:59] 
+case or which are very hard to include so we always have to be careful about the dependencies the best thing is as I said with an integration test to include as many as we can but from a practical side that's not always 
+
+[00:35:16] 
+possible we always run against an API which means in angula it will be very likely a component not a service not also not a UI component but a smart component which is directly linked to a route this is the most common case and 
+
+[00:35:33] 
+that one will then include all the other things the obvious advantages are now that I can do a refactoring so as I said before I can split up my component I can split up the logic if there is one and I don't need to touch my tests with the 
+
+[00:35:49] 
+quiz for example I say a question should be shown there should be an answer button I want to click on it and I don't care what happens internally what services what components what directive pipes are necessary in order to fulfill this 
+
+[00:36:08] 
+process in terms of coverage we have seen they are also very efficient and again this efficient only holds or stands true if we don't have so much logic and I and at this point I think I 
+
+[00:36:24] 
+want to highlight it this kind of this is how you test this kind of statements they're always dangerous because there are different types of applications but for the main stream applications that I know where all the logic is part of in the back in is is located in the back 
+
+[00:36:42] 
+end and our front end isn't doing that much this kind of strategy applies quite nicely also when it comes to Cod to to to efficient testing that still is true if you have if you have a special appc where I you 
+
+[00:36:58] 
+know I have a lot of logic then of course it switches because then unit tests are also becoming very important not just integration tests but you will just have a much much higher range of of of testing techniques that you have to apply but in general integration testing 
+
+[00:37:14] 
+is the thing you want to go to there are also some disadvantages yes there is the setup is not that easy true this is true we have to invest a little bit of have more time in setting up the test B yes but we don't write so 
+
+[00:37:32] 
+many tests that's the flp side they are slow yes that's also true compared to unit tests and the last thing is depending on the tooling that you use they are also they can be very hard or they can be relatively 
+
+[00:37:48] 
+easy now they are definitely very hard if you don't use any tools at all so if you say you're just using Jasmine ch depends on whatever you're using and you're using it as it is for example done described in the angular 
+
+[00:38:04] 
+documentation then you will have a very hard time you have to deal with asynchronous tasks you have to deal with change detection although this this is being improved at the moment then you also have to deal with certain Dom events that you maybe have to dispatch 
+
+[00:38:20] 
+manually so again integration test yes please try to do them please try to favor them over the unit tests but use tooling for it an additional tooling for it that is important and again if you now ask okay 
+
+[00:38:37] 
+and where's the end to end testing in this picture on this slide well again end to end testing is something you should always do it is even better than integration test in that sense that you don't that you're not so dependent on the implementation you can actually 
+
+[00:38:53] 
+replace few react chairs with angular if you want to and you don't need to change your are in to end tests with integration tests it's of course a different story but with end to end tests you should do them again but you you will have a certain limit there is a certain border where you cannot continue 
+
+[00:39:11] 
+anymore being it from the amount of tests with the database being it because they tend to be much much slower and that's why the most of the time that you should invest is with integration tests because they can also scale they don't depend on each other that much 
+
+[00:39:29] 
+last thing about testing tools again I've said that I or I've shown you that I used the testing library in my case there is also spectator there is also Cypress component testing for engla which is even better than than the 
+
+[00:39:45] 
+testing library but there will be a different article a different video from me about the tooling itself that's not part of this video this is really about what style of testing should you prefer and I think by now it should be clear 
+
+[00:40:01] 
+that for the mainstream applications integration integration test is the way to go now before we finish some questions maybe about the future I mentioned Cypress component testing so we see that from the tooling 
+
+[00:40:18] 
+the ENT testing tools are becoming much much better and well I don't know I mean given the the speed of end to end test for example if we look at playright we see that endtoend tests are becoming more and more important because it's 
+
+[00:40:34] 
+more easier to do them I don't know how the future will be there is still this big question mark with the testing couple for endtoend tests but I don't know how it will look like in five seven years uh what the situation of n to testing will then be maybe it will 
+
+[00:40:50] 
+become in more important part but for now it's still integration tests now before we end I want to show you some outakes of a video of the angular Q&amp;A session with the main headlines or with the main takeaways 
+
+[00:41:07] 
+from Jeremy elborne who is the tech lead of the complete angular project and in this session he explained also how to test you want your tests to be as representative of real life as is 
+
+[00:41:24] 
+practical right and some things are not practical in tests right real Network requests to your server that's not practical in tests right that's going to make your test flaky it's unnecessary so you know you provide fakes for those things but you know what this reminds me of though integration tests almost how like 
+
+[00:41:42] 
+integration tests actually go through and like click through things and you know register The Click events I know it's not exactly like that but open then check the values right like that reminds me of an integration test style yes um it is much more aligned with the way way people have like historically written 
+
+[00:41:59] 
+integration tests uh the different types of uh testing doubles and when you should use them and what they're good for um a test double is anything that exists only in tests that you're using instead of the real implementation and there are two types 
+
+[00:42:16] 
+of test doubles that developers will commonly use one is called a mock and one is called a fake what I'm creating right here with this Jasmine spy this is a mock a mock is something that keeps 
+
+[00:42:33] 
+track of the apis uh that you're calling and like what you when you called them how many times you called them what parameters you set when you called them mocks are generally very brittle because all mocks are doing are asserting that 
+
+[00:42:49] 
+your code does what you wrote it uh like it does your code calls the functions that you wrote your code call not that it serves the purpose that you meant your code to serve like you would mostly create fakes when the API 
+
+[00:43:07] 
+that you're using is Not Practical to use in a test so the kind of the hierarchy is use the real implementation when it makes sense when it's practical use a fake when it's available or um sometimes if you have to create your own 
+
+[00:43:24] 
+that's that's unavoidable but fake is usually better than creating a mock and only use mocks as really a last resort when you have no other options if you are refactoring your code and the behavior stays the same it's not doing anything new it's not doing anything different if you cannot change your 
+
+[00:43:41] 
+tests that's a victory it means your tests are not brittle and that your tests are actually checking that the code does what you want it to do instead of just yeah being a snapshot of the particular way you wrote that code yeah so I think there is nothing else to say 
+
+[00:43:58] 
+again I want to highlight that this video was not about the different tools which are available but really about the approach so for example we also have Cypress component testing which we could use for the integration test if you have been so far somebody 
+
+[00:44:15] 
+who has written those kind of unit tests then I would really recommend you to try out the integration test and you will see the value that you will get back and you will get to enjoy testing 
+
+[00:44:31] 
+hopefully you that's it if you have any questions any comments then please just ask and other than that thanks for watching and see you in the next video goodbye 
