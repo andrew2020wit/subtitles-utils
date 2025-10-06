@@ -1,0 +1,16 @@
+{
+  "name": "subtitles-utils",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Andrew Faurash",
+  "type": "module",
+  "main": "",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "tsx": "^4.19.1"
+  }
+}
